@@ -58,6 +58,26 @@ def test_telegram_notify_with_photo(monkeypatch):
     assert calls[0][1]['photo'] == 'https://example.com/photo.jpg'
 
 
+@pytest.mark.parametrize('photos', [0, 1, 2])   # sendMessage, sendPhoto, sendMediaGroup
+def test_telegram_sends_wait_30s_for_a_reply(monkeypatch, photos):
+    """Telegram can post a message and reply late; a 10 s read timeout made the
+    retry post a listing twice (2026-12-06). WhatsApp keeps its 10 s."""
+    timeouts = []
+
+    def fake_request(url, data=None, params=None, timeout=None):
+        timeouts.append(timeout)
+        class R:
+            def raise_for_status(self): pass
+        return R()
+
+    monkeypatch.setattr('funda_bot.notifier.requests.post', fake_request)
+    monkeypatch.setattr('funda_bot.notifier.requests.get', fake_request)
+    listing = {**LISTING, 'photos': [f'https://example.com/{i}.jpg' for i in range(photos)]}
+    assert TelegramNotifier('token', 'chat123').notify(listing) is True
+    assert WhatsAppNotifier('+31600000000', 'key').notify(LISTING) is True
+    assert timeouts == [(10, 30), 10]
+
+
 def test_telegram_notify_failure_returns_false(monkeypatch):
     def fake_post(url, data=None, timeout=None):
         raise ConnectionError("network down")
