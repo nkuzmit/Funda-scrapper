@@ -1,6 +1,6 @@
 # Handoff — 2026-12-07
 
-Branch: `dev`, one docs commit (this deploy record) ahead of `main` · deployed: `main` @
+Branch: `dev`, docs-only commits ahead of `main` (the deploy record and this handoff) · deployed: `main` @
 `f3dcfa1` (2026-12-07 10:30; smoke steps 1–2 passed, see the WORKING_PLAN status
 snapshot). Last code change: Telegram sends wait 30 s for a reply (`d23cab1`), after a
 listing arrived twice on 2026-12-06 07:00.
