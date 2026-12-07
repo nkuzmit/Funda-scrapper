@@ -4,7 +4,7 @@ Living development plan for the Funda Scraper Bot, and the source of truth for
 sprint status and backlog priority. Update this file in the same session you
 change behaviour or status (see the stale-doc audit rule in [CLAUDE.md](../CLAUDE.md)).
 
-Last updated: 2026-11-24
+Last updated: 2026-12-07
 
 ## Status snapshot
 
@@ -498,6 +498,18 @@ redesigning the config layer. Treat it as a new sprint if it's ever prioritised.
 
 ## Open issues
 
+- **A listing arrived twice (2026-12-06 07:00) · FIXED on `dev` (`d23cab1`), not
+  deployed.** The owner got Van Esveldstraat 15 twice. `main.log`: one scrape, one
+  listing; the album send failed with `Read timed out. (read timeout=10)` 10.06 s after
+  the run started, and the retry 3 s later succeeded. The connection had opened at once,
+  so the reply stalled, and Telegram had already posted the first album. The only read
+  timeout on a listing send in the logs (2026-03 → 2026-12-07). Cause of the stall
+  unknown: Telegram slow to fetch the photos, or the reply lost on the way back.
+  **Fix:** Telegram sends wait 30 s for the reply (connect stays 10 s); WhatsApp keeps
+  10 s. 151/151 tests; the new test fails on the old timeout. Not done: skipping the
+  retry after a read timeout. The listing would then stay unseen and go out again at
+  the next run. **Falsifier:** another duplicate whose log shows `Read timed out. (read
+  timeout=30)`. That would point to a lost reply, not a slow one.
 - **Commands sometimes feel slow to answer** — the owner reports it happening often,
   e.g. 2026-11-20 15:19–15:20. Telegram shows only minutes, so the chat can't time it.
   The polling errors (L5) don't explain the 15:19 case, since none were logged
@@ -519,6 +531,11 @@ redesigning the config layer. Treat it as a new sprint if it's ever prioritised.
   `main.py`, prefer IPv4 in the server's `/etc/gai.conf`, or a shorter connect timeout.
   Falsifier: after forcing IPv4, slow `received` lines continue or the ~28/day
   `Polling error (network)` warnings don't drop.
+  More samples (2026-12-07): listing sends show the same shape. Of 132 deliveries
+  without a retry, the median is 0.6 s and p90 2.7 s, then nothing until a cluster at
+  10.2–11.2 s (7 sends, 2026-06 → 2026-11-30). That fits a 10 s connect timeout
+  followed by a quick fallback better than a slow Telegram, which would spread out. A check from the server the same day saw no hang: 20 of 20
+  connections fast on each of IPv4 and IPv6.
 
 ---
 
