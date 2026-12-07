@@ -75,9 +75,9 @@ in the entry. Entries up to `7f422d7` predate this format and are left as writte
   logs listings it drops as one WARNING per page: `Skipped K of L listings while parsing:
   <reason> (n), …`. Before, they were dropped silently or at DEBUG. A partial parse is
   still not a failure. 91/91 tests. Startup scrape: `0 listings (total available: 0)`,
-  0 WARNING/ERROR lines. **Not yet confirmed live:** a run where Funda reports matches.
-  If the WARNING shows on a page where N equals M, Funda's list holds non-listing entries
-  and the WARNING is noise (the falsifier).
+  0 WARNING/ERROR lines. **Confirmed live** 2026-12-07: 55 runs 2026-11-30 → 2026-12-07
+  where Funda reported 1 match, each parsed 1, and 0 `Skipped` WARNINGs in `main.log`.
+  The falsifier (the WARNING on a page where N equals M) never fired.
   Server logs 2026-03-19 → 2026-11-23 (3,562 page lines): N < M only on the 172 ShallowRef
   outage runs (N = 0). A partial parse never happened.
 - **Deployed (2026-11-23 14:46, `7aa804c`):** review follow-ups 6, 7, 11 and hygiene
@@ -95,8 +95,8 @@ in the entry. Entries up to `7f422d7` predate this format and are left as writte
     available: 0)`. `/run` was received 0 s after sending and answered `All caught up`.
   - 0 WARNING/ERROR lines in `main.log`, and 0 errors in the systemd journal.
 
-  **Not yet confirmed live:** a run with matches. The C4 falsifier above applies to the
-  new `no url` reason too.
+  **Confirmed live** 2026-12-07 for runs with matches: the C4 evidence above covers
+  `no url` too (0 `Skipped` lines of any reason).
 - **Deployed (2026-11-24 14:33, `3581b14`):** review follow-ups C8, C9 and C20, the
   transitive pins (`1b05367`), and docs. None of it changes what the bot does:
   - C8: one `config.yaml` path and one `_redact` (`e66fcb1`).
@@ -116,8 +116,6 @@ in the entry. Entries up to `7f422d7` predate this format and are left as writte
     2026-11-23 13:55).
   - 0 ERROR, `Scrape failed`, `Skipped`, `Polling error` or `Failed to send` lines since
     the restart.
-
-  **Not yet confirmed live:** C4 and `no url`, as above.
 - **Deployed (2026-11-24 14:44, `0d943df`):** C10 (`320c2c1`). `/setprice`, `/setfloor`
   and `/setlabel` refuse inputs that would match no listing (see Review follow-ups,
   item 12). 130/130 tests. `pip freeze` still equals the pins. **Confirmed live**
@@ -160,6 +158,12 @@ in the entry. Entries up to `7f422d7` predate this format and are left as writte
 - **Deployed (2026-11-24 15:53, `8654717`):** docs only (the `ded053d` record, CLAUDE.md,
   the DEPLOYMENT smoke test); no runtime change. Startup scrape `0 listings (total
   available: 0)`, 0 WARNING/ERROR lines, 0 journal errors.
+- **Deployed (2026-12-07 10:30, `f3dcfa1`):** Telegram sends wait 30 s for a reply
+  instead of 10 s, so a slow reply no longer makes the retry post a listing twice; see
+  Open issues. `pip freeze` unchanged. Startup scrape `1 listings (total available: 1)`,
+  `Found 0 new`, `Scheduler started: 14 runs a day`; 0 WARNING/ERROR lines, 0 journal
+  errors. **Not yet confirmed live:** the owner `/run`, and a slow Telegram reply (its
+  falsifier is in the Open issues entry).
 
 > Live filter values are **not** recorded here — `config.yaml` on the server is their
 > only home (it's rewritten by the Telegram commands, so any copy here goes stale the
@@ -309,7 +313,7 @@ finding numbers). Worked one action at a time. Order agreed with the owner 2026-
 1–3. **Done, deployed** — polling error replies (C1), send check (C2), config robustness
    (C3, C12, C13). See the status snapshot (`0ba6c32`).
 4. **Done, deployed** — log listings the parser skips (C4). See the status snapshot
-   (`2cd494b`). Live confirmation pending: the first run where Funda reports matches.
+   (`2cd494b`). Confirmed live 2026-12-07 on 55 runs with matches.
    Local evidence, 2026-11-24: a live 45-match page (Amsterdam, 1 day) parsed 15 of 15
    with no WARNING.
 5. **V1 — record the product direction.** **Decided 2026-11-23:** single-user for now.
@@ -498,8 +502,8 @@ redesigning the config layer. Treat it as a new sprint if it's ever prioritised.
 
 ## Open issues
 
-- **A listing arrived twice (2026-12-06 07:00) · FIXED on `dev` (`d23cab1`), not
-  deployed.** The owner got Van Esveldstraat 15 twice. `main.log`: one scrape, one
+- **A listing arrived twice (2026-12-06 07:00) · DEPLOYED 2026-12-07 (`d23cab1`, in
+  `f3dcfa1`).** The owner got Van Esveldstraat 15 twice. `main.log`: one scrape, one
   listing; the album send failed with `Read timed out. (read timeout=10)` 10.06 s after
   the run started, and the retry 3 s later succeeded. The connection had opened at once,
   so the reply stalled, and Telegram had already posted the first album. The only read
