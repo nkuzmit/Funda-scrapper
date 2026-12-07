@@ -161,9 +161,10 @@ in the entry. Entries up to `7f422d7` predate this format and are left as writte
 - **Deployed (2026-12-07 10:30, `f3dcfa1`):** Telegram sends wait 30 s for a reply
   instead of 10 s, so a slow reply no longer makes the retry post a listing twice; see
   Open issues. `pip freeze` unchanged. Startup scrape `1 listings (total available: 1)`,
-  `Found 0 new`, `Scheduler started: 14 runs a day`; 0 WARNING/ERROR lines, 0 journal
-  errors. **Not yet confirmed live:** the owner `/run`, and a slow Telegram reply (its
-  falsifier is in the Open issues entry).
+  `Found 0 new`, `Scheduler started: 14 runs a day`. Owner `/run` (10:33, received 1 s
+  after sending) answered `All caught up`. 0 WARNING/ERROR lines, 0 journal errors.
+  **Not yet confirmed live:** a slow Telegram reply (its falsifier is in the Open issues
+  entry).
 
 > Live filter values are **not** recorded here — `config.yaml` on the server is their
 > only home (it's rewritten by the Telegram commands, so any copy here goes stale the
