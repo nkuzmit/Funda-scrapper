@@ -30,6 +30,13 @@ logger = logging.getLogger(__name__)
 _MAX_RETRIES = 2
 _RETRY_DELAY = 3  # seconds
 
+# (connect, read) seconds for Telegram sends. A read timeout is not a failed
+# send: Telegram may already have posted the message, so the retry posts it
+# again. On 2026-12-06 07:00 an album's reply took over 10 s, the retry sent
+# it a second time, and the owner got the listing twice. Telegram replies to
+# an album only after fetching its photos, so allow it 30 s.
+_TELEGRAM_TIMEOUT = (10, 30)
+
 # Photos per notification. The scraper keeps a few more as spares: when
 # Telegram can't fetch one, it is dropped and the next spare moves up.
 _PHOTOS_PER_MESSAGE = 6
@@ -84,7 +91,8 @@ def _is_permanent(e: Exception) -> bool:
 
 
 def _request_with_retry(
-    url: str, data: dict | None = None, params: dict | None = None
+    url: str, data: dict | None = None, params: dict | None = None,
+    timeout: float | tuple[float, float] = 10,
 ) -> tuple[requests.Response | None, Exception | None]:
     """HTTP request with up to _MAX_RETRIES retries. Uses POST when data is provided, GET otherwise.
 
@@ -94,9 +102,9 @@ def _request_with_retry(
     for attempt in range(1, _MAX_RETRIES + 2):
         try:
             if data:
-                response = requests.post(url, data=data, timeout=10)
+                response = requests.post(url, data=data, timeout=timeout)
             else:
-                response = requests.get(url, params=params, timeout=10)
+                response = requests.get(url, params=params, timeout=timeout)
             response.raise_for_status()
             return response, None
         except Exception as e:
@@ -212,7 +220,7 @@ class TelegramNotifier:
         else:
             url = f"{api}/sendMessage"
             data = {'chat_id': self.chat_id, 'text': message}
-        response, error = _request_with_retry(url, data)
+        response, error = _request_with_retry(url, data, timeout=_TELEGRAM_TIMEOUT)
         return response is not None, error
 
     def notify(self, listing: dict) -> bool:
